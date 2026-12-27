@@ -126,7 +126,7 @@ music.onclick = async () => {
     }
     await context.resume();
     if (!track) {
-      const response = await fetch("./assets/january.mp3?release=v4");
+      const response = await fetch("./assets/january.mp3?release=v5");
       if (!response.ok) throw new Error("音频加载失败");
       const buffer = await context.decodeAudioData(await response.arrayBuffer());
       track = context.createBufferSource();
@@ -148,16 +148,17 @@ music.onclick = async () => {
   }
 };
 
-if ("serviceWorker" in navigator && window.isSecureContext) {
+async function registerOffline() {
+  if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
   const sw = navigator.serviceWorker;
   let controlled = !!sw.controller;
   sw.addEventListener("controllerchange", () => {
     if (controlled) location.reload();
     controlled = true;
   });
-  sw.register("./sw.js", {updateViaCache:"none"}).then(registration => {
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && navigator.onLine) registration.update().catch(() => {});
-    });
-  }).catch(error => console.warn("离线缓存注册失败",error));
+  const registration = await sw.register("./sw.js", {updateViaCache:"none"});
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && navigator.onLine) registration.update().catch(() => {});
+  });
 }
+registerOffline().catch(error => console.warn("离线缓存注册失败",error));
