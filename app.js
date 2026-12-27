@@ -95,6 +95,59 @@ function showGuide() {
 }
 showGuide();
 
+// 在用户点击时解锁音频。用 Web Audio 控制音量，暂停时保留播放位置。
+const music = find("#music");
+let context, volume, track, pauseTimer;
+function musicState(playing) {
+  music.setAttribute("aria-pressed", String(playing));
+  music.title = (playing ? "暂停" : "播放") + "《一月之约》";
+  music.setAttribute("aria-label", music.title);
+}
+
+music.onclick = async () => {
+  clearTimeout(pauseTimer);
+  if (music.getAttribute("aria-pressed") === "true" && context.state === "running") {
+    musicState(false);
+    volume.gain.setTargetAtTime(0, context.currentTime, 0.1);
+    pauseTimer = setTimeout(() => context.suspend(), 550);
+    return;
+  }
+  music.disabled = true;
+  music.setAttribute("aria-busy","true");
+  try {
+    if (!context) {
+      context = new (window.AudioContext || window.webkitAudioContext)();
+      volume = context.createGain();
+      volume.gain.value = 0;
+      volume.connect(context.destination);
+      context.onstatechange = () => {
+        if (context.state !== "running") musicState(false);
+      };
+    }
+    await context.resume();
+    if (!track) {
+      const response = await fetch("./assets/january.mp3?release=v4");
+      if (!response.ok) throw new Error("音频加载失败");
+      const buffer = await context.decodeAudioData(await response.arrayBuffer());
+      track = context.createBufferSource();
+      track.buffer = buffer;
+      track.loop = true;
+      track.connect(volume);
+      track.start();
+    }
+    volume.gain.setTargetAtTime(0.78, context.currentTime, 0.28);
+    musicState(true);
+  } catch {
+    musicState(false);
+    clearTimeout(toastTimeout);
+    find("#toast").textContent = "音乐暂时无法播放，请重试";
+    toastTimeout = setTimeout(() => find("#toast").textContent = "", 2500);
+  } finally {
+    music.disabled = false;
+    music.removeAttribute("aria-busy");
+  }
+};
+
 if ("serviceWorker" in navigator && window.isSecureContext) {
   const sw = navigator.serviceWorker;
   let controlled = !!sw.controller;

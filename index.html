@@ -12,11 +12,19 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
   <link rel="icon" href="./icons/icon-192.png">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./app.js?release=v3"></script>
+  <link rel="stylesheet" href="./style.css?release=v4">
+  <script defer src="./app.js?release=v4"></script>
 </head>
 <body>
   <aside hidden><span id="guide"></span><button aria-label="关闭提示">×</button></aside>
+  <div class="player">
+    <button id="music" aria-label="播放《一月之约》" aria-pressed="false" title="播放《一月之约》">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="18"/><path d="M8 22a14 14 0 0 1 10-13m18 13a14 14 0 0 1-10 13"/>
+        <path d="M21 27V14q2 4 7 5" stroke-width="2"/><ellipse cx="18" cy="27" rx="4" ry="3" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
   <main>
     <svg class="rings" viewBox="0 0 90 64" aria-hidden="true">
       <circle cx="33" cy="38" r="20"/><circle cx="57" cy="38" r="20"/>

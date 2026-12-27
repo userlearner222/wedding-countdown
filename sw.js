@@ -1,9 +1,9 @@
 // 每次发布修改时递增版本，确保新配置和资源一起更新。
-const VERSION = "v3";
+const VERSION = "v4";
 const PREFIX = "wedding-" + self.registration.scope + "-";
 const CACHE = PREFIX + VERSION;
 const files = ["./index.html", "./style.css", "./app.js", "./manifest.json",
-  "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"];
+  "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png", "./assets/january.mp3"];
 const background = "./assets/bg.jpg";
 const allowed = new Set([...files,background].map(path => new URL(path,self.location).href));
 

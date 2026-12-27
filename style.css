@@ -1,3 +1,20 @@
+.player { position: sticky; top: env(safe-area-inset-top); height: 0; z-index: 2 }
+#music {
+  position: absolute;
+  top: 16px;
+  right: max(16px,env(safe-area-inset-right));
+  width: 46px; height: 46px; padding: 0;
+  border-radius: 50%;
+  background: #fff9ef;
+  color: #986a37;
+  border: 1px solid #bc915d;
+  box-shadow: 0 2px 10px #71441724;
+}
+#music svg { width: 100%; stroke-width: 1; animation: spin 9s linear infinite paused }
+#music[aria-pressed=true] { background: #986a37; color: #fff9ef }
+#music[aria-pressed=true] svg { animation-play-state: running }
+@keyframes spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion:reduce) { #music svg { animation: none } }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 :root {
