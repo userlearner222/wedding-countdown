@@ -95,25 +95,53 @@ function showGuide() {
 }
 showGuide();
 
-// 在用户点击时解锁音频。用 Web Audio 控制音量，暂停时保留播放位置。
 const music = find("#music");
-let context, volume, track, pauseTimer;
+let context, volume, track, pauseTimer, loading;
+let wantsMusic = true;
 function musicState(playing) {
   music.setAttribute("aria-pressed", String(playing));
-  music.title = (playing ? "暂停" : "播放") + "《一月之约》";
+  music.title = (playing ? "暂停" : "播放") + "《爱，很简单》钢琴与大提琴版";
   music.setAttribute("aria-label", music.title);
 }
 
-music.onclick = async () => {
-  clearTimeout(pauseTimer);
-  if (music.getAttribute("aria-pressed") === "true" && context.state === "running") {
+async function loadTrack() {
+  const response = await fetch("./assets/duet.mp3?release=v6");
+  if (!response.ok) throw new Error("音频加载失败");
+  const buffer = await context.decodeAudioData(await response.arrayBuffer());
+  track = context.createBufferSource();
+  track.buffer = buffer;
+  track.loop = true;
+  track.connect(volume);
+  track.start();
+}
+
+async function playWhenReady() {
+  if (!wantsMusic || context.state !== "running" || loading) return;
+  try {
+    if (!track) {
+      music.setAttribute("aria-busy","true");
+      loading = loadTrack();
+      await loading;
+    }
+    if (wantsMusic && context.state === "running") {
+      volume.gain.setTargetAtTime(0.74, context.currentTime, 0.3);
+      musicState(true);
+    }
+  } catch {
     musicState(false);
-    volume.gain.setTargetAtTime(0, context.currentTime, 0.1);
-    pauseTimer = setTimeout(() => context.suspend(), 550);
-    return;
+    clearTimeout(toastTimeout);
+    find("#toast").textContent = "音乐暂时无法播放，轻触页面重试";
+    toastTimeout = setTimeout(() => find("#toast").textContent = "", 2500);
+  } finally {
+    loading = null;
+    music.removeAttribute("aria-busy");
   }
-  music.disabled = true;
-  music.setAttribute("aria-busy","true");
+}
+
+// 浏览器可能挂起首次 resume。手势到来时仍能同步重试。
+function startMusic() {
+  if (!wantsMusic || document.hidden) return;
+  clearTimeout(pauseTimer);
   try {
     if (!context) {
       context = new (window.AudioContext || window.webkitAudioContext)();
@@ -121,32 +149,38 @@ music.onclick = async () => {
       volume.gain.value = 0;
       volume.connect(context.destination);
       context.onstatechange = () => {
-        if (context.state !== "running") musicState(false);
+        if (context.state === "running") playWhenReady();
+        else musicState(false);
       };
     }
-    await context.resume();
-    if (!track) {
-      const response = await fetch("./assets/january.mp3?release=v5");
-      if (!response.ok) throw new Error("音频加载失败");
-      const buffer = await context.decodeAudioData(await response.arrayBuffer());
-      track = context.createBufferSource();
-      track.buffer = buffer;
-      track.loop = true;
-      track.connect(volume);
-      track.start();
-    }
-    volume.gain.setTargetAtTime(0.78, context.currentTime, 0.28);
-    musicState(true);
+    if (context.state === "running") playWhenReady();
+    else context.resume().catch(() => musicState(false));
   } catch {
     musicState(false);
-    clearTimeout(toastTimeout);
-    find("#toast").textContent = "音乐暂时无法播放，请重试";
-    toastTimeout = setTimeout(() => find("#toast").textContent = "", 2500);
-  } finally {
-    music.disabled = false;
-    music.removeAttribute("aria-busy");
+  }
+}
+
+music.onclick = () => {
+  if (music.getAttribute("aria-pressed") === "true" || loading) {
+    wantsMusic = false;
+    musicState(false);
+    volume.gain.setTargetAtTime(0, context.currentTime, 0.1);
+    pauseTimer = setTimeout(() => context.suspend().catch(() => {}), 550);
+  } else {
+    wantsMusic = true;
+    startMusic();
   }
 };
+function unlockMusic(event) {
+  if (!music.contains(event.target) && music.getAttribute("aria-pressed") !== "true") startMusic();
+}
+for (const type of ["touchend","click","keydown"]) {
+  document.addEventListener(type, unlockMusic, {passive:true});
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && music.getAttribute("aria-pressed") !== "true") startMusic();
+});
+startMusic();
 
 async function registerOffline() {
   if (!("serviceWorker" in navigator) || !window.isSecureContext) return;

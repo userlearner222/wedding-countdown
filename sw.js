@@ -1,10 +1,10 @@
 // 每次发布修改时递增版本，确保新配置和资源一起更新。
-const VERSION = "v5";
+const VERSION = "v6";
 const PREFIX = "wedding-" + self.registration.scope + "-";
 const CACHE = PREFIX + VERSION;
 const files = ["./index.html", "./style.css", "./app.js", "./manifest.json",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"];
-const optional = ["./assets/bg.jpg", "./assets/january.mp3"];
+const optional = ["./assets/bg.jpg", "./assets/duet.mp3"];
 const allowed = new Set([...files,...optional].map(path => new URL(path,self.location).href));
 
 self.addEventListener("install", event => {
