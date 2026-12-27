@@ -100,12 +100,12 @@ let context, volume, track, pauseTimer, loading;
 let wantsMusic = true;
 function musicState(playing) {
   music.setAttribute("aria-pressed", String(playing));
-  music.title = (playing ? "暂停" : "播放") + "《爱，很简单》轻快钢琴版";
+  music.title = (playing ? "暂停" : "播放") + "《爱，很简单》";
   music.setAttribute("aria-label", music.title);
 }
 
 async function loadTrack() {
-  const response = await fetch("./assets/bright-piano.mp3?release=v7");
+  const response = await fetch("./assets/love-piano-intro.mp3?release=v8");
   if (!response.ok) throw new Error("音频加载失败");
   const buffer = await context.decodeAudioData(await response.arrayBuffer());
   track = context.createBufferSource();
