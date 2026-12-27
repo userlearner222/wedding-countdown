@@ -1,0 +1,14 @@
+{
+  "name": "我们的婚礼倒计时",
+  "short_name": "我们的婚礼",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#fcf5eb",
+  "background_color": "#fcf5eb",
+  "icons": [
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

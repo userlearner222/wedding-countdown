@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>我们的婚礼倒计时</title>
+  <meta name="theme-color" content="#fcf5eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="我们的婚礼">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <aside hidden><span id="guide"></span><button aria-label="关闭提示">×</button></aside>
+  <main>
+    <svg class="rings" viewBox="0 0 90 64" aria-hidden="true">
+      <circle cx="33" cy="38" r="20"/><circle cx="57" cy="38" r="20"/>
+      <path d="M45 19C24 5 42 0 45 9C48 0 66 5 45 19Z" fill="currentColor" stroke="none"/>
+      <path d="M15 8v10m-5-5h10M75 8v10m-5-5h10"/>
+    </svg>
+    <div class="caption" lang="en">SAVE THE DATE</div>
+    <h1><span id="groom"></span><i>&amp;</i><span id="bride"></span></h1>
+    <p id="welcome"></p>
+    <section aria-label="距离婚礼开始">
+      <div id="timer" role="timer">
+        <div><b>--</b>天</div><div><b>--</b>时</div>
+        <div><b>--</b>分</div><div><b>--</b>秒</div>
+      </div>
+      <p id="message" role="status"></p>
+    </section>
+    <article aria-label="婚礼信息">
+      <div class="row" id="when">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>
+        <div><span id="date"></span> <span id="weekday"></span></div>
+        <time></time>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+        <div><span id="venue"></span><p id="address"></p></div>
+      </div>
+      <div class="actions">
+        <button id="copy">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg>复制地址
+        </button>
+        <a id="map" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8Z"/></svg>地图导航
+        </a>
+      </div>
+    </article>
+    <noscript>请启用 JavaScript 查看婚礼倒计时。</noscript>
+  </main>
+  <div id="toast" role="status"></div>
+</body>
+</html>
