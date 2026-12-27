@@ -1,5 +1,5 @@
 // 每次发布修改时递增版本，确保新配置和资源一起更新。
-const VERSION = "v1";
+const VERSION = "v2";
 const PREFIX = "wedding-" + self.registration.scope + "-";
 const CACHE = PREFIX + VERSION;
 const files = ["./index.html", "./style.css", "./app.js", "./manifest.json",
