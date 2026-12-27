@@ -96,5 +96,15 @@ function showGuide() {
 showGuide();
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register("./sw.js").catch(error => console.warn("离线缓存注册失败",error));
+  const sw = navigator.serviceWorker;
+  let controlled = !!sw.controller;
+  sw.addEventListener("controllerchange", () => {
+    if (controlled) location.reload();
+    controlled = true;
+  });
+  sw.register("./sw.js", {updateViaCache:"none"}).then(registration => {
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && navigator.onLine) registration.update().catch(() => {});
+    });
+  }).catch(error => console.warn("离线缓存注册失败",error));
 }
